@@ -13,8 +13,21 @@ aside,.panel{background:#111d2e;border:1px solid #26364a;border-radius:16px;padd
 h3{margin:0 0 12px;font-size:15px}.hint{font-size:13px;line-height:1.55;color:#aebdd0}
 .chip{display:block;width:100%;text-align:left;border:1px solid #30465f;background:#16263a;color:#dce9f8;border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
 .chat{height:58vh;min-height:380px;overflow:auto;padding:8px 2px;display:flex;flex-direction:column;gap:12px}
-.msg{padding:12px 14px;border-radius:13px;max-width:88%;white-space:pre-wrap;line-height:1.5;font-size:14px}
-.user{align-self:flex-end;background:#185a72}.bot{align-self:flex-start;background:#1a2b40;border:1px solid #2c4058}
+.msg{padding:12px 14px;border-radius:13px;max-width:92%;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#185a72;white-space:pre-wrap}.bot{align-self:flex-start;background:#1a2b40;border:1px solid #2c4058}
+/* Formato Markdown de las respuestas del asistente */
+.bot h1,.bot h2,.bot h3,.bot h4{color:#f1f6fc;line-height:1.3;margin:18px 0 9px}
+.bot h1{font-size:1.35rem}.bot h2{font-size:1.2rem}.bot h3{font-size:1.08rem}.bot h4{font-size:1rem}
+.bot p{margin:9px 0}.bot ul,.bot ol{padding-left:24px;margin:9px 0}.bot li{margin:5px 0}
+.bot strong{color:#fff}.bot blockquote{margin:12px 0;padding:8px 12px;border-left:3px solid #43b99a;background:#14263a;color:#c6d5e6;border-radius:0 8px 8px 0}
+.bot hr{border:0;border-top:1px solid #40546b;margin:16px 0}
+.bot table{display:block;width:100%;overflow-x:auto;border-collapse:collapse;margin:12px 0;font-size:13px}
+.bot th,.bot td{border:1px solid #40546b;padding:8px 10px;text-align:left;vertical-align:top}
+.bot th{background:#20364e;color:#fff}.bot tr:nth-child(even) td{background:#17283c}
+.bot code{font-family:Consolas,monospace;background:#0b1727;color:#a9e6d2;padding:2px 5px;border-radius:5px}
+.bot pre{overflow-x:auto;background:#091321;border:1px solid #30465f;padding:12px;border-radius:9px;margin:12px 0}
+.bot pre code{background:transparent;padding:0;color:#d8e7f7}.bot a{color:#78c9f5;text-decoration:underline}.bot img{max-width:100%;height:auto}
+.bot .math-block{overflow-x:auto}
 .meta{font-size:11px;color:#9db0c7;margin-top:6px}.composer{display:flex;gap:10px;margin-top:12px}
 textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;border:1px solid #344a63;background:#0b1727;color:#fff;border-radius:12px;padding:13px;font:inherit}
 button.send{border:0;border-radius:12px;background:#22a078;color:white;font-weight:700;padding:0 22px;cursor:pointer}
@@ -39,10 +52,26 @@ button:disabled{opacity:.5;cursor:wait}.foot{font-size:11px;color:#8294aa;margin
 <div class="foot">Las conversaciones se mantienen en memoria temporal del servidor por identificador de sesión.</div>
 </section>
 </main>
+<!-- Marked interpreta Markdown y DOMPurify sanea el HTML antes de mostrarlo. -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), chat=$('#chat'), input=$('#input'), send=$('#send');
 const session='web_'+Math.random().toString(36).slice(2,10);
-function add(text,who,meta=''){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m)}chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function add(text,who,meta=''){
+  const d=document.createElement('div');
+  d.className='msg '+who;
+  if(who==='bot' && window.marked && window.DOMPurify){
+    // Solo se interpreta Markdown en respuestas del agente; el HTML se sanea.
+    const parsed=marked.parse(String(text),{gfm:true,breaks:false});
+    d.innerHTML=DOMPurify.sanitize(parsed);
+  }else{
+    // Mensajes del usuario y fallback seguro si no cargan las bibliotecas.
+    d.textContent=String(text);
+  }
+  if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m)}
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
 async function health(){try{const r=await fetch('/health/detail');const j=await r.json();$('#status').textContent='● En línea · '+j.modelo}catch(e){$('#status').textContent='● Sin conexión'}}
 async function ask(text){if(!text.trim())return;add(text,'user');input.value='';send.disabled=true;try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:text,session_id:session})});const j=await r.json();if(!r.ok)throw new Error(j.detail||'Error de servidor');add(j.respuesta,'bot',`Ruta: ${j.categoria||'tutor'}${j.fuentes?.length?' · Fuentes: '+j.fuentes.join(', '):''}`)}catch(e){add('No pude completar la consulta: '+e.message,'bot')}finally{send.disabled=false;input.focus()}}
 send.onclick=()=>ask(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value)}});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));health();
