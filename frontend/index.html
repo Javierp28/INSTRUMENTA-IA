@@ -45,6 +45,7 @@ h3{font-size:14px;margin:20px 0 10px}
 .bot code{font-family:Consolas,monospace;background:#0b1727;color:#a9e6d2;padding:2px 5px;border-radius:5px}
 .bot pre{overflow-x:auto;background:#091321;border:1px solid #30465f;padding:12px;border-radius:9px;margin:12px 0}
 .bot pre code{background:transparent;padding:0;color:#d8e7f7}.bot a{color:#78c9f5;text-decoration:underline}.bot img{max-width:100%;height:auto}
+.bot mjx-container{color:inherit;max-width:100%}.bot mjx-container[display="true"]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:5px 0}
 .meta{font-size:11px;color:#9db0c7;margin-top:6px}
 .composer{display:flex;gap:10px;margin-top:12px}
 textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;border:1px solid #344a63;background:#0b1727;color:#fff;border-radius:12px;padding:13px;font:inherit;min-width:0}
@@ -140,22 +141,72 @@ button:disabled{opacity:.5;cursor:wait}
   </div>
 </main>
 
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"], ["$", "$"]],
+    displayMath: [["\\[", "\\]"], ["$$", "$$"]],
+    processEscapes: true,
+    packages: {"[+]": ["ams"]}
+  },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] },
+  startup: { typeset: false }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), chat=$('#chat'), input=$('#input'), send=$('#send');
 const session='web_'+Math.random().toString(36).slice(2,10);
+function normalizeMath(source){
+  return source
+    .replace(/\\_/g, '_')
+    .replace(/;\s*(?=\\text\{)/g, '\\,')
+    .replace(/;\s*(?=\()/g, '\\cdot ');
+}
+function protectMath(source){
+  const formulas=[];
+  const save=(latex,display)=>{
+    const token=`MATHJAXPROTECTEDTOKEN${formulas.length}END`;
+    formulas.push({token,latex:normalizeMath(latex.trim()),display});
+    return token;
+  };
+  let value=String(source);
+  // Existing explicit LaTeX delimiters.
+  value=value.replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>save(x,true));
+  value=value.replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>save(x,false));
+  value=value.replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>save(x,true));
+  value=value.replace(/\$([^$\n]+)\$/g,(m,x)=>save(x,false));
+  // The agent often returns display equations wrapped in a standalone [ ... ] block.
+  value=value.replace(/^\s*\[([\s\S]*?)\]\s*$/gm,(m,x)=>{
+    if(/\\(?:frac|text|begin|end|boxed|displaystyle|sqrt|times|cdot|mathrm|sum|int)|=/.test(x)) return save(x,true);
+    return m;
+  });
+  // It also returns some inline LaTeX in ordinary parentheses, without delimiters.
+  value=value.replace(/\(([^()\n]*\\(?:text|frac|displaystyle|sqrt|times|cdot|mathrm|alpha|beta|theta|Delta|_)[^()\n]*)\)/g,(m,x)=>save(x,false));
+  return {value,formulas};
+}
 function add(text,who,meta=''){
   const d=document.createElement('div');
   d.className='msg '+who;
   if(who==='bot' && window.marked && window.DOMPurify){
-    const parsed=marked.parse(String(text),{gfm:true,breaks:false});
-    d.innerHTML=DOMPurify.sanitize(parsed);
+    const protectedContent=protectMath(String(text));
+    const parsed=marked.parse(protectedContent.value,{gfm:true,breaks:false});
+    let safe=DOMPurify.sanitize(parsed);
+    for(const formula of protectedContent.formulas){
+      const delimiter=formula.display?'\\[\n'+formula.latex+'\n\\]':'\\('+formula.latex+'\\)';
+      safe=safe.replace(formula.token,delimiter);
+    }
+    d.innerHTML=safe;
   }else{
     d.textContent=String(text);
   }
   if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m)}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+  if(who==='bot' && window.MathJax && window.MathJax.typesetPromise){
+    window.MathJax.typesetPromise([d]).then(()=>{chat.scrollTop=chat.scrollHeight}).catch(err=>console.warn('No fue posible renderizar una expresión matemática:',err));
+  }
 }
 async function health(){
   try{
