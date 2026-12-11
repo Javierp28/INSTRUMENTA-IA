@@ -1,21 +1,39 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>INSTRUMENTA IA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>INSTRUMENTA IA | Instrumentación industrial y control de procesos</title>
 <style>
-:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e8eef7;background:#0b1220}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0%,#17314b 0,transparent 35%),#0b1220}
-header{padding:22px max(20px,calc((100% - 1050px)/2));border-bottom:1px solid #26364a;background:#0b1220dd;display:flex;justify-content:space-between;gap:16px;align-items:center}
-.brand{font-weight:800;font-size:21px;letter-spacing:.5px}.sub{color:#9eb0c5;font-size:13px;margin-top:4px}.status{font-size:12px;color:#70dfac}
-main{max-width:1050px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:260px 1fr;gap:18px}
-aside,.panel{background:#111d2e;border:1px solid #26364a;border-radius:16px;padding:18px}
-h3{margin:0 0 12px;font-size:15px}.hint{font-size:13px;line-height:1.55;color:#aebdd0}
-.chip{display:block;width:100%;text-align:left;border:1px solid #30465f;background:#16263a;color:#dce9f8;border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
-.chat{height:58vh;min-height:380px;overflow:auto;padding:8px 2px;display:flex;flex-direction:column;gap:12px}
-.msg{padding:12px 14px;border-radius:13px;max-width:92%;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e8eef7;background:#0b1220;--muted:#aebdd0;--line:#263b52;--panel:#111e30;--accent:#35c5a0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 0%,#173b55 0,transparent 34%),radial-gradient(circle at 95% 12%,#123d3b 0,transparent 28%),#0b1220}
+header{padding:18px max(20px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);background:#0b1220eF;display:flex;justify-content:space-between;gap:16px;align-items:center;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:850;font-size:21px;letter-spacing:.7px}.sub{color:#a9bbcf;font-size:13px;margin-top:4px}.status{font-size:12px;color:#70dfac;white-space:nowrap}
+main{max-width:1120px;margin:26px auto;padding:0 18px 32px}
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:24px;align-items:center;padding:26px;border:1px solid #29445a;border-radius:20px;background:linear-gradient(125deg,#142a40ed,#102b31e8);box-shadow:0 18px 55px #0003}
+.eyebrow{color:#67dfbd;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.6px}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.06;margin:12px 0 13px;letter-spacing:-1px}
+.lead{color:#c2d0df;line-height:1.65;font-size:15px;max-width:650px;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tag{border:1px solid #426078;background:#18334a;color:#d9f4ec;border-radius:999px;padding:7px 11px;font-size:12px}
+.art{width:100%;min-height:220px;display:flex;align-items:center;justify-content:center}
+.art svg{width:100%;height:auto;max-height:260px}
+.content{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:20px}
+aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;min-width:0}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:20px 0 10px}
+.hint{font-size:13px;line-height:1.6;color:var(--muted)}
+.capabilities{display:grid;gap:9px;margin-top:12px}
+.capability{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #263e55;border-radius:11px;background:#14263a}
+.cap-icon{width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#1d4a4b;color:#80e5c7;display:grid;place-items:center;font-weight:800}
+.capability b{display:block;font-size:12px;margin-bottom:3px}.capability span:last-child{font-size:11px;line-height:1.4;color:#aebdd0}
+.chip{display:block;width:100%;text-align:left;border:1px solid #304b63;background:#162b40;color:#e1edf8;border-radius:10px;padding:10px 11px;margin:8px 0;cursor:pointer;font:inherit;font-size:12px;line-height:1.45;transition:.15s}
+.chip:hover{border-color:#49c7a5;background:#1b3949;transform:translateY(-1px)}
+.chat{height:390px;min-height:320px;overflow:auto;padding:8px 2px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:12px 14px;border-radius:13px;max-width:94%;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:#185a72;white-space:pre-wrap}.bot{align-self:flex-start;background:#1a2b40;border:1px solid #2c4058}
-/* Formato Markdown de las respuestas del asistente */
 .bot h1,.bot h2,.bot h3,.bot h4{color:#f1f6fc;line-height:1.3;margin:18px 0 9px}
 .bot h1{font-size:1.35rem}.bot h2{font-size:1.2rem}.bot h3{font-size:1.08rem}.bot h4{font-size:1rem}
 .bot p{margin:9px 0}.bot ul,.bot ol{padding-left:24px;margin:9px 0}.bot li{margin:5px 0}
@@ -27,32 +45,101 @@ h3{margin:0 0 12px;font-size:15px}.hint{font-size:13px;line-height:1.55;color:#a
 .bot code{font-family:Consolas,monospace;background:#0b1727;color:#a9e6d2;padding:2px 5px;border-radius:5px}
 .bot pre{overflow-x:auto;background:#091321;border:1px solid #30465f;padding:12px;border-radius:9px;margin:12px 0}
 .bot pre code{background:transparent;padding:0;color:#d8e7f7}.bot a{color:#78c9f5;text-decoration:underline}.bot img{max-width:100%;height:auto}
-.bot .math-block{overflow-x:auto}
-.meta{font-size:11px;color:#9db0c7;margin-top:6px}.composer{display:flex;gap:10px;margin-top:12px}
-textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;border:1px solid #344a63;background:#0b1727;color:#fff;border-radius:12px;padding:13px;font:inherit}
+.meta{font-size:11px;color:#9db0c7;margin-top:6px}
+.composer{display:flex;gap:10px;margin-top:12px}
+textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;border:1px solid #344a63;background:#0b1727;color:#fff;border-radius:12px;padding:13px;font:inherit;min-width:0}
 button.send{border:0;border-radius:12px;background:#22a078;color:white;font-weight:700;padding:0 22px;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}.foot{font-size:11px;color:#8294aa;margin-top:12px}
-@media(max-width:760px){main{grid-template-columns:1fr}aside{order:2}.chat{height:52vh}}
+button:disabled{opacity:.5;cursor:wait}
+.foot{font-size:11px;color:#8294aa;margin-top:12px;line-height:1.5}
+.notice{margin-top:14px;padding:11px 12px;border:1px solid #3d5a62;border-radius:10px;background:#112a31;color:#b9d8d5;font-size:11px;line-height:1.5}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:22px}.art{min-height:150px}.art svg{max-height:190px}.content{grid-template-columns:1fr}aside{order:2}.chat{height:48vh}}
+@media(max-width:520px){header{align-items:flex-start}.status{font-size:10px}.brand{font-size:18px}.hero{padding:18px}main{margin:16px auto}.composer{flex-direction:column}button.send{min-height:46px}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">⚙ INSTRUMENTA IA</div><div class="sub">Asistente de instrumentación industrial y control de procesos</div></div><div id="status" class="status">Comprobando servicio…</div></header>
+<header>
+  <div><div class="brand">⚙ INSTRUMENTA IA</div><div class="sub">Asistente especializado en instrumentación industrial y control de procesos</div></div>
+  <div id="status" class="status">Comprobando servicio…</div>
+</header>
+
 <main>
-<aside><h3>Áreas de apoyo</h3>
-<div class="hint">Tutoría técnica · Cálculos de instrumentación · Diagnóstico orientativo · Consulta documental · Formación SENA</div>
-<h3 style="margin-top:22px">Prueba estas consultas</h3>
-<button class="chip" data-q="Explícame cómo funciona un transmisor de presión diferencial.">Transmisor de presión diferencial</button>
-<button class="chip" data-q="Un transmisor tiene rango 0 a 10 bar y entrega 12 mA. ¿Qué presión representa? Explica el cálculo.">Escalamiento 4-20 mA</button>
-<button class="chip" data-q="Diseña una actividad práctica para aprendices sobre calibración de un transmisor de temperatura.">Actividad de formación</button>
-<button class="chip" data-q="¿Qué datos necesitas para orientar el diagnóstico de una lectura inestable de caudal?">Diagnóstico de señal inestable</button>
-<p class="foot">La IA apoya el aprendizaje. No controla equipos ni sustituye procedimientos, manuales o supervisión técnica.</p>
-</aside>
-<section class="panel"><div id="chat" class="chat"><div class="msg bot">¡Hola! Soy INSTRUMENTA IA. Puedo ayudarte con instrumentación industrial, señales 4-20 mA, control de procesos, análisis de fallas y diseño de actividades de formación. ¿Qué tema trabajamos?</div></div>
-<div class="composer"><textarea id="input" placeholder="Escribe tu consulta técnica…"></textarea><button id="send" class="send">Enviar</button></div>
-<div class="foot">Las conversaciones se mantienen en memoria temporal del servidor por identificador de sesión.</div>
-</section>
+  <section class="hero" aria-label="Presentación de INSTRUMENTA IA">
+    <div>
+      <div class="eyebrow">Asistente pedagógico especializado</div>
+      <h1>Aprende, calcula y comprende los procesos industriales.</h1>
+      <p class="lead">Un espacio de apoyo para aprendices y estudiantes de formación técnica. Consulta conceptos de instrumentación, resuelve ejercicios, interpreta señales y explora situaciones de proceso con explicaciones claras y paso a paso.</p>
+      <div class="tags">
+        <span class="tag">Instrumentación</span><span class="tag">Señales 4–20 mA</span><span class="tag">Control de procesos</span><span class="tag">Formación técnica</span>
+      </div>
+    </div>
+    <div class="art" role="img" aria-label="Ilustración de una instalación industrial con tuberías, transmisor, manómetro y tanque">
+      <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <defs>
+          <linearGradient id="tank" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a7890"/><stop offset="1" stop-color="#173d55"/></linearGradient>
+          <linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9cc8d4"/><stop offset="1" stop-color="#477b91"/></linearGradient>
+        </defs>
+        <path d="M25 255H535" stroke="#42677a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M75 255V82H145V255M145 255V130H220V255M220 255V68H300V255" stroke="#31566b" stroke-width="8"/>
+        <path d="M75 82H145V130H220V68H300" stroke="url(#pipe)" stroke-width="11" stroke-linejoin="round"/>
+        <path d="M75 82H145V130H220V68H300" stroke="#c4e6e8" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="332" y="83" width="112" height="172" rx="15" fill="url(#tank)" stroke="#80b9c6" stroke-width="3"/>
+        <path d="M344 160H432V240H344Z" fill="#2c9a91" opacity=".45"/>
+        <path d="M388 83V57M375 57H401" stroke="#b6dce1" stroke-width="5" stroke-linecap="round"/>
+        <path d="M300 68H388V57" stroke="url(#pipe)" stroke-width="9" stroke-linejoin="round"/>
+        <rect x="177" y="100" width="48" height="34" rx="7" fill="#163044" stroke="#7ed4c2" stroke-width="2"/>
+        <path d="M185 111H217M185 119H207" stroke="#7ed4c2" stroke-width="2" stroke-linecap="round"/>
+        <path d="M201 134V155" stroke="#9ed5dc" stroke-width="4"/>
+        <circle cx="201" cy="169" r="23" fill="#12283a" stroke="#9ed5dc" stroke-width="4"/>
+        <path d="M201 169L212 157" stroke="#f0c979" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="201" cy="169" r="3" fill="#f0c979"/>
+        <path d="M300 68V42H353" stroke="#7ed4c2" stroke-width="3" stroke-dasharray="5 5"/>
+        <rect x="350" y="26" width="112" height="34" rx="8" fill="#153b43" stroke="#55c6a5"/>
+        <text x="406" y="47" text-anchor="middle" fill="#b8f0df" font-size="12" font-family="Arial">4–20 mA</text>
+        <path d="M388 255V270M365 270H411" stroke="#80b9c6" stroke-width="4" stroke-linecap="round"/>
+        <path d="M332 211H300V231H264" stroke="#80b9c6" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M264 219L248 231L264 243" stroke="#f0c979" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 255V214H75M35 214H20" stroke="#477b91" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="35" cy="214" r="12" fill="#17394c" stroke="#9cc8d4" stroke-width="3"/>
+        <path d="M35 214L40 208" stroke="#f0c979" stroke-width="2" stroke-linecap="round"/>
+        <g fill="#8fb8c8" opacity=".8"><circle cx="105" cy="48" r="3"/><circle cx="124" cy="37" r="2"/><circle cx="485" cy="100" r="3"/><circle cx="505" cy="119" r="2"/></g>
+        <text x="388" y="291" text-anchor="middle" fill="#9fc2d0" font-size="11" font-family="Arial">MEDICIÓN · TRANSMISIÓN · CONTROL</text>
+      </svg>
+    </div>
+  </section>
+
+  <div class="content">
+    <aside>
+      <h2>¿En qué puedo apoyarte?</h2>
+      <div class="capabilities">
+        <div class="capability"><span class="cap-icon">01</span><span><b>Sensores y transmisores</b><span>Principios de medición y funcionamiento.</span></span></div>
+        <div class="capability"><span class="cap-icon">02</span><span><b>Cálculos y conversiones</b><span>Rangos, unidades y variables de proceso.</span></span></div>
+        <div class="capability"><span class="cap-icon">03</span><span><b>Señales 4–20 mA</b><span>Escalamiento e interpretación de señales.</span></span></div>
+        <div class="capability"><span class="cap-icon">04</span><span><b>Diagnóstico orientativo</b><span>Análisis inicial de lecturas y comportamientos.</span></span></div>
+        <div class="capability"><span class="cap-icon">05</span><span><b>Consulta documental</b><span>Apoyo para explorar documentos técnicos disponibles.</span></span></div>
+        <div class="capability"><span class="cap-icon">06</span><span><b>Actividades de aprendizaje</b><span>Ejercicios y actividades para formación técnica.</span></span></div>
+      </div>
+      <h3>Prueba estas consultas</h3>
+      <button class="chip" data-q="Explícame cómo funciona un transmisor de presión diferencial.">¿Cómo funciona un transmisor de presión diferencial?</button>
+      <button class="chip" data-q="Un transmisor tiene rango 0 a 10 bar y entrega 12 mA. ¿Qué presión representa? Explica el cálculo paso a paso.">Tengo una señal de 12 mA en un rango de 0 a 10 bar. ¿Qué presión representa?</button>
+      <button class="chip" data-q="¿Cuáles pueden ser las causas de una lectura inestable de caudal? Explica cómo orientar el diagnóstico de forma segura.">¿Por qué puede ser inestable una lectura de caudal?</button>
+      <button class="chip" data-q="Diseña una actividad práctica para aprendices sobre calibración de un transmisor de temperatura.">Diseña una actividad sobre calibración de temperatura.</button>
+      <div class="notice">Uso educativo: las respuestas deben contrastarse con manuales, fichas técnicas y procedimientos autorizados. Esta aplicación no controla equipos físicos ni sustituye la supervisión del instructor.</div>
+    </aside>
+
+    <section class="panel">
+      <h2>Conversemos sobre instrumentación y procesos</h2>
+      <div id="chat" class="chat">
+        <div class="msg bot">¡Hola! Soy INSTRUMENTA IA, tu asistente pedagógico especializado en instrumentación industrial y control de procesos. Puedes escribir una pregunta o seleccionar uno de los ejemplos. Te ayudaré a comprender el tema y desarrollar los cálculos paso a paso.</div>
+      </div>
+      <div class="composer">
+        <textarea id="input" placeholder="Escribe tu consulta técnica…" aria-label="Escribe tu consulta"></textarea>
+        <button id="send" class="send">Enviar</button>
+      </div>
+      <div class="foot">Las conversaciones se mantienen en memoria temporal del servidor por identificador de sesión. Evita compartir información personal o confidencial.</div>
+    </section>
+  </div>
 </main>
-<!-- Marked interpreta Markdown y DOMPurify sanea el HTML antes de mostrarlo. -->
+
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
@@ -62,18 +149,37 @@ function add(text,who,meta=''){
   const d=document.createElement('div');
   d.className='msg '+who;
   if(who==='bot' && window.marked && window.DOMPurify){
-    // Solo se interpreta Markdown en respuestas del agente; el HTML se sanea.
     const parsed=marked.parse(String(text),{gfm:true,breaks:false});
     d.innerHTML=DOMPurify.sanitize(parsed);
   }else{
-    // Mensajes del usuario y fallback seguro si no cargan las bibliotecas.
     d.textContent=String(text);
   }
   if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m)}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
-async function health(){try{const r=await fetch('/health/detail');const j=await r.json();$('#status').textContent='● En línea · '+j.modelo}catch(e){$('#status').textContent='● Sin conexión'}}
-async function ask(text){if(!text.trim())return;add(text,'user');input.value='';send.disabled=true;try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:text,session_id:session})});const j=await r.json();if(!r.ok)throw new Error(j.detail||'Error de servidor');add(j.respuesta,'bot',`Ruta: ${j.categoria||'tutor'}${j.fuentes?.length?' · Fuentes: '+j.fuentes.join(', '):''}`)}catch(e){add('No pude completar la consulta: '+e.message,'bot')}finally{send.disabled=false;input.focus()}}
-send.onclick=()=>ask(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value)}});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));health();
+async function health(){
+  try{
+    const r=await fetch('/health/detail');
+    if(!r.ok)throw new Error('Servicio no disponible');
+    const j=await r.json();
+    $('#status').textContent='● En línea · '+(j.modelo||'Servicio activo');
+  }catch(e){$('#status').textContent='● Sin conexión'}
+}
+async function ask(text){
+  if(!text.trim())return;
+  add(text,'user');input.value='';send.disabled=true;
+  try{
+    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:text,session_id:session})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.detail||'Error de servidor');
+    add(j.respuesta,'bot',`Ruta: ${j.categoria||'tutor'}${j.fuentes?.length?' · Fuentes: '+j.fuentes.join(', '):''}`);
+  }catch(e){add('No pude completar la consulta: '+e.message,'bot')}
+  finally{send.disabled=false;input.focus()}
+}
+send.onclick=()=>ask(input.value);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value)}});
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+health();
 </script>
-</body></html>
+</body>
+</html>
